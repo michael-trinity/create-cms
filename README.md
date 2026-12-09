@@ -6,7 +6,7 @@ Starts a new site from the [CMS](https://github.com/michael-trinity/laravel-rust
 npx github:michael-trinity/create-cms my-site
 ```
 
-It asks for anything you leave out, then:
+It asks for anything you leave out (the preset, then every module with the preset's ticked: space ticks or unticks, Enter confirms), then:
 
 1. clones the CMS into `my-site`, keeping it as the `upstream` remote (fetch only);
 2. makes the site's own private GitHub repository and pushes to it;
@@ -15,6 +15,7 @@ It asks for anything you leave out, then:
 | Option | |
 | --- | --- |
 | `--preset <name>` | `minimal`, `blog`, `site` or `everything` |
+| `--modules <a,b>` | Exactly these modules (and what they require), instead of choosing |
 | `--repo <owner/name>` | The site's GitHub repository |
 | `--no-github` | Don't make a GitHub repository |
 | `--ref <branch or tag>` | The CMS version to start from, such as `v1.0.0` (default: `main`) |
