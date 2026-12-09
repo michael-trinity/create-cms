@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Starts a new site from the CMS:
+//
+//   npx github:michael-trinity/create-cms my-site
+//   npx github:michael-trinity/create-cms my-site --preset blog --repo Trinity-GK/my-site
+//
+// It clones the CMS into a new folder, keeps the CMS as the `upstream` remote (fetch only, so a
+// site's changes never go back by mistake), makes the site's own private GitHub repository, installs
+// the packages and runs the CMS's `npm run setup` (.env, modules, migrations).
+//
+// Options:
+//   --preset <name>   minimal, blog, site or everything (asked when left out)
+//   --repo <owner/name>   the site's GitHub repository (asked when left out)
+//   --no-github       don't make a GitHub repository
+//   --ref <branch|tag>    the CMS version to start from (default: main)
+
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+
+const CMS = 'https://github.com/michael-trinity/laravel-rust-cms.git';
+
+const args = process.argv.slice(2);
+const option = (name) => {
+    const at = args.indexOf(`--${name}`);
+    return at === -1 ? undefined : args[at + 1];
+};
+const flag = (name) => args.includes(`--${name}`);
+const valued = new Set(['--preset', '--repo', '--ref']);
+const positional = args.filter((arg, index) => !arg.startsWith('--') && !valued.has(args[index - 1]));
+
+if (flag('help') || flag('h')) {
+    console.log('Usage: npx github:michael-trinity/create-cms <folder> [--preset <name>] [--repo <owner/name>] [--no-github] [--ref <version>]');
+    process.exit(0);
+}
+
+const interactive = process.stdin.isTTY;
+const prompt = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : null;
+const ask = async (question, fallback = '') => (prompt ? (await prompt.question(question)).trim() : fallback);
+
+const name = positional[0] ?? (await ask('Folder for the new site: '));
+if (!name) fail('Give the folder for the new site: npx github:michael-trinity/create-cms my-site');
+const dir = resolve(name);
+if (existsSync(dir)) fail(`${dir} already exists.`);
+
+for (const tool of ['git', 'node', 'npm', 'cargo']) {
+    if (spawnSync(tool, ['--version'], { shell: true, stdio: 'ignore' }).status !== 0) {
+        fail(`${tool} isn't installed or isn't on PATH (see the CMS's docs/getting-started.md).`);
+    }
+}
+
+let repo = option('repo');
+if (!repo && !flag('no-github')) {
+    repo = await ask('GitHub repository for the site, as owner/name (leave empty to skip): ');
+}
+if (repo && !/^[\w.-]+\/[\w.-]+$/.test(repo)) fail(`"${repo}" isn't owner/name.`);
+if (repo && spawnSync('gh', ['auth', 'status'], { shell: true, stdio: 'ignore' }).status !== 0) {
+    fail('Making the GitHub repository needs the GitHub CLI, signed in: gh auth login (or pass --no-github).');
+}
+prompt?.close();
+
+step(`Cloning the CMS into ${dir}`);
+const ref = option('ref');
+run('git', ['clone', ...(ref ? ['--branch', ref] : []), CMS, dir]);
+run('git', ['remote', 'rename', 'origin', 'upstream'], dir);
+run('git', ['remote', 'set-url', '--push', 'upstream', 'DISABLED'], dir);
+if (ref && ref !== 'main') run('git', ['switch', '-c', 'main'], dir);
+
+if (repo) {
+    step(`Making ${repo} on GitHub`);
+    run('gh', ['repo', 'create', repo, '--private', '--source', '.', '--remote', 'origin', '--push'], dir);
+}
+
+step('Installing packages');
+run('npm', ['install', '--no-audit', '--no-fund'], dir);
+
+step('Setting up the site (the first build of the CMS takes a few minutes)');
+const preset = option('preset');
+run('npm', ['run', 'setup', ...(preset ? ['--', '--preset', preset] : [])], dir);
+
+console.log(`
+Done. Next:
+
+  cd ${name}
+  cargo run -- user:create-admin     your first admin
+  npm run dev                        site on http://127.0.0.1:8000, admin on http://localhost:8001/admin
+
+Updates from the CMS: git fetch upstream && git merge upstream/main, then npm run ci.
+${repo ? `The site's repository: https://github.com/${repo}` : 'No GitHub repository yet: gh repo create <owner/name> --private --source . --push'}
+`);
+
+function step(title) {
+    console.log(`\n== ${title}`);
+}
+
+function run(command, commandArgs, cwd = process.cwd()) {
+    // npm is a .cmd script on Windows, which only starts through a shell; the rest run directly, so
+    // paths with spaces stay one argument.
+    const shell = process.platform === 'win32' && command === 'npm';
+    const result = spawnSync(command, commandArgs, { cwd, stdio: 'inherit', shell });
+    if (result.status !== 0) fail(`${command} ${commandArgs.join(' ')} failed.`);
+}
+
+function fail(message) {
+    console.error(`\n${message}`);
+    process.exit(1);
+}

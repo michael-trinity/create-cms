@@ -1,0 +1,17 @@
+{
+    "name": "create-cms",
+    "version": "1.0.0",
+    "description": "Start a new site from the CMS: npx github:michael-trinity/create-cms my-site",
+    "type": "module",
+    "bin": {
+        "create-cms": "index.mjs"
+    },
+    "files": [
+        "index.mjs"
+    ],
+    "engines": {
+        "node": ">=22.18"
+    },
+    "license": "UNLICENSED",
+    "private": true
+}
