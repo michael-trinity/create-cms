@@ -9,7 +9,9 @@
 // the packages and runs the CMS's `npm run setup` (.env, modules, migrations).
 //
 // Options:
-//   --preset <name>   minimal, blog, site or everything (asked when left out)
+//   --preset <name>   minimal, blog, site or everything (asked when left out, then every module
+//                     is listed with the preset's ticked, to tick or untick with space)
+//   --modules <a,b>   exactly these modules (and what they require) instead of choosing
 //   --repo <owner/name>   the site's GitHub repository (asked when left out)
 //   --no-github       don't make a GitHub repository
 //   --ref <branch|tag>    the CMS version to start from (default: main)
@@ -27,11 +29,13 @@ const option = (name) => {
     return at === -1 ? undefined : args[at + 1];
 };
 const flag = (name) => args.includes(`--${name}`);
-const valued = new Set(['--preset', '--repo', '--ref']);
+const valued = new Set(['--preset', '--modules', '--repo', '--ref']);
 const positional = args.filter((arg, index) => !arg.startsWith('--') && !valued.has(args[index - 1]));
 
 if (flag('help') || flag('h')) {
-    console.log('Usage: npx github:michael-trinity/create-cms <folder> [--preset <name>] [--repo <owner/name>] [--no-github] [--ref <version>]');
+    console.log(
+        'Usage: npx github:michael-trinity/create-cms <folder> [--preset <name>] [--modules <a,b>] [--repo <owner/name>] [--no-github] [--ref <version>]',
+    );
     process.exit(0);
 }
 
@@ -52,6 +56,8 @@ for (const tool of ['git', 'node', 'npm', 'cargo']) {
 
 const preset = option('preset');
 if (preset && !/^[a-z-]+$/.test(preset)) fail(`"${preset}" isn't a preset name.`);
+const modules = option('modules');
+if (modules !== undefined && !/^[a-z0-9_,]*$/.test(modules)) fail(`"${modules}" isn't a list of module names.`);
 
 let repo = option('repo');
 if (!repo && !flag('no-github')) {
@@ -79,7 +85,8 @@ step('Installing packages');
 run('npm', ['install', '--no-audit', '--no-fund'], dir);
 
 step('Setting up the site (the first build of the CMS takes a few minutes)');
-run('npm', ['run', 'setup', ...(preset ? ['--', '--preset', preset] : [])], dir);
+const choices = [...(preset ? ['--preset', preset] : []), ...(modules !== undefined ? ['--modules', modules] : [])];
+run('npm', ['run', 'setup', ...(choices.length ? ['--', ...choices] : [])], dir);
 
 console.log(`
 The new site is in ${dir}: cd ${name}, then follow the steps above.
