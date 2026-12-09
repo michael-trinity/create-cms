@@ -45,17 +45,20 @@ const dir = resolve(name);
 if (existsSync(dir)) fail(`${dir} already exists.`);
 
 for (const tool of ['git', 'node', 'npm', 'cargo']) {
-    if (spawnSync(tool, ['--version'], { shell: true, stdio: 'ignore' }).status !== 0) {
+    if (spawnSync(`${tool} --version`, { shell: true, stdio: 'ignore' }).status !== 0) {
         fail(`${tool} isn't installed or isn't on PATH (see the CMS's docs/getting-started.md).`);
     }
 }
+
+const preset = option('preset');
+if (preset && !/^[a-z-]+$/.test(preset)) fail(`"${preset}" isn't a preset name.`);
 
 let repo = option('repo');
 if (!repo && !flag('no-github')) {
     repo = await ask('GitHub repository for the site, as owner/name (leave empty to skip): ');
 }
 if (repo && !/^[\w.-]+\/[\w.-]+$/.test(repo)) fail(`"${repo}" isn't owner/name.`);
-if (repo && spawnSync('gh', ['auth', 'status'], { shell: true, stdio: 'ignore' }).status !== 0) {
+if (repo && spawnSync('gh auth status', { shell: true, stdio: 'ignore' }).status !== 0) {
     fail('Making the GitHub repository needs the GitHub CLI, signed in: gh auth login (or pass --no-github).');
 }
 prompt?.close();
@@ -76,16 +79,10 @@ step('Installing packages');
 run('npm', ['install', '--no-audit', '--no-fund'], dir);
 
 step('Setting up the site (the first build of the CMS takes a few minutes)');
-const preset = option('preset');
 run('npm', ['run', 'setup', ...(preset ? ['--', '--preset', preset] : [])], dir);
 
 console.log(`
-Done. Next:
-
-  cd ${name}
-  cargo run -- user:create-admin     your first admin
-  npm run dev                        site on http://127.0.0.1:8000, admin on http://localhost:8001/admin
-
+The new site is in ${dir}: cd ${name}, then follow the steps above.
 Updates from the CMS: git fetch upstream && git merge upstream/main, then npm run ci.
 ${repo ? `The site's repository: https://github.com/${repo}` : 'No GitHub repository yet: gh repo create <owner/name> --private --source . --push'}
 `);
@@ -95,10 +92,12 @@ function step(title) {
 }
 
 function run(command, commandArgs, cwd = process.cwd()) {
-    // npm is a .cmd script on Windows, which only starts through a shell; the rest run directly, so
-    // paths with spaces stay one argument.
-    const shell = process.platform === 'win32' && command === 'npm';
-    const result = spawnSync(command, commandArgs, { cwd, stdio: 'inherit', shell });
+    // npm is a .cmd script on Windows, which only starts through a shell, so it gets one command line
+    // (its arguments here are fixed words). Everything else runs directly, so paths stay one argument.
+    const result =
+        process.platform === 'win32' && command === 'npm'
+            ? spawnSync([command, ...commandArgs].join(' '), { cwd, stdio: 'inherit', shell: true })
+            : spawnSync(command, commandArgs, { cwd, stdio: 'inherit' });
     if (result.status !== 0) fail(`${command} ${commandArgs.join(' ')} failed.`);
 }
 
