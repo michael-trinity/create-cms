@@ -6,7 +6,7 @@ Starts a new site from the [CMS](https://github.com/michael-trinity/laravel-rust
 npx github:michael-trinity/create-cms my-site
 ```
 
-It asks for anything you leave out (the preset, then every module with the preset's ticked: space ticks or unticks, Enter confirms), then:
+It works like `npm create nuxt`, built on the same prompts ([@clack/prompts](https://github.com/bombshell-dev/clack)). It asks for anything you leave out: the folder, a preset, the modules (the preset's are ticked; space ticks or unticks, Enter confirms) and the GitHub repository. Then:
 
 1. clones the CMS into `my-site`, keeping it as the `upstream` remote (fetch only);
 2. makes the site's own private GitHub repository and pushes to it;
