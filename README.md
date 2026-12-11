@@ -1,6 +1,6 @@
 # create-cms
 
-Starts a new site from the [CMS](https://github.com/michael-trinity/laravel-rust-cms):
+Starts a new site from [Crustalis](https://github.com/michael-trinity/crustalis), the CMS:
 
 ```sh
 npx github:michael-trinity/create-cms my-site
