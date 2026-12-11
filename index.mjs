@@ -21,7 +21,7 @@ import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as p from '@clack/prompts';
 
-const CMS = 'https://github.com/michael-trinity/laravel-rust-cms.git';
+const CMS = 'https://github.com/michael-trinity/crustalis.git';
 
 const args = process.argv.slice(2);
 const option = (name) => {
