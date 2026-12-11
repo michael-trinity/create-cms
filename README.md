@@ -1,6 +1,6 @@
 # create-cms
 
-Starts a new site from [Crustalis](https://github.com/michael-trinity/crustalis), the CMS:
+Starts a new site from [Crustalis](https://github.com/Trinity-GK/crustalis), the CMS:
 
 ```sh
 npx github:michael-trinity/create-cms my-site
