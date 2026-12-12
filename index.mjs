@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Starts a new site from the CMS, the way `npm create nuxt` starts a Nuxt app:
 //
-//   npx github:michael-trinity/create-cms my-site
-//   npx github:michael-trinity/create-cms my-site --preset blog --modules forms,mcp --repo Trinity-GK/my-site
+//   npx github:Trinity-GK/create-cms my-site
+//   npx github:Trinity-GK/create-cms my-site --preset blog --modules forms,mcp --repo Trinity-GK/my-site
 //
 // It clones the CMS into a new folder, keeps the CMS as the `upstream` remote (fetch only, so a
 // site's changes never go back by mistake), asks for a preset and the modules, makes the site's own
@@ -34,7 +34,7 @@ const positional = args.filter((arg, index) => !arg.startsWith('--') && !valued.
 
 if (flag('help') || flag('h')) {
     console.log(
-        'Usage: npx github:michael-trinity/create-cms <folder> [--preset <name>] [--modules <a,b>] [--repo <owner/name>] [--no-github] [--ref <version>]',
+        'Usage: npx github:Trinity-GK/create-cms <folder> [--preset <name>] [--modules <a,b>] [--repo <owner/name>] [--no-github] [--ref <version>]',
     );
     process.exit(0);
 }
@@ -67,7 +67,7 @@ const name =
                   validate: (value) => (value && existsSync(resolve(value)) ? `${value} already exists.` : undefined),
               }),
           )
-        : stop('Give the folder for the new site: npx github:michael-trinity/create-cms my-site'));
+        : stop('Give the folder for the new site: npx github:Trinity-GK/create-cms my-site'));
 const dir = resolve(name);
 if (existsSync(dir)) stop(`${dir} already exists.`);
 

@@ -1,7 +1,7 @@
 {
     "name": "create-cms",
     "version": "1.0.0",
-    "description": "Start a new site from the CMS: npx github:michael-trinity/create-cms my-site",
+    "description": "Start a new site from the CMS: npx github:Trinity-GK/create-cms my-site",
     "type": "module",
     "bin": {
         "create-cms": "index.mjs"

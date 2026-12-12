@@ -3,7 +3,7 @@
 Starts a new site from [Crustalis](https://github.com/Trinity-GK/crustalis), the CMS:
 
 ```sh
-npx github:michael-trinity/create-cms my-site
+npx github:Trinity-GK/create-cms my-site
 ```
 
 It works like `npm create nuxt`, built on the same prompts ([@clack/prompts](https://github.com/bombshell-dev/clack)). It asks for anything you leave out: the folder, a preset, the modules (the preset's are ticked; space ticks or unticks, Enter confirms) and the GitHub repository. Then:
